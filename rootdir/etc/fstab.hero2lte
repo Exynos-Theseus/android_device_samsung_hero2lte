@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: Galaxy S7 edge, Android 17 from the microSD card (config/sd-card-gpt.txt)
+#
+# /dev/block/by-name/ only contains partitions of the boot device (androidboot.boot_devices:
+# soc@0/15740000.mmc = the microSD slot).  The internal UFS storage is not even visible: the kernel
+# has no UFS driver and its device tree no UFS node.  No entry has "discard".  No avb, no
+# fileencryption.  No voldmanaged entry: vold must never treat the boot card as removable storage.
+#
+# <src>                       <mnt_point>   <type>  <mnt_flags>                        <fs_mgr_flags>
+system                        /system       erofs   ro                                 wait,logical,first_stage_mount
+system_ext                    /system_ext   erofs   ro                                 wait,logical,first_stage_mount
+product                       /product      erofs   ro                                 wait,logical,first_stage_mount
+vendor                        /vendor       erofs   ro                                 wait,logical,first_stage_mount
+odm                           /odm          erofs   ro                                 wait,logical,first_stage_mount
+/dev/block/by-name/metadata   /metadata     ext4    noatime,nosuid,nodev               wait,check,formattable,first_stage_mount
+# userdata: f2fs with LZ4 compression, formatted by Android at first boot when the partition is
+# blank (the SD-card tool zeroes its first 16 MiB).  Flags as on the GT-I9100; nodiscard on the card.
+/dev/block/by-name/userdata   /data         f2fs    noatime,nosuid,nodev,nodiscard,reserve_root=32768  wait,check,formattable,latemount,fscompress
+/dev/block/by-name/misc       /misc         emmc    defaults                           defaults
+/dev/block/zram0              none          swap    defaults                           zramsize=25%,max_comp_streams=4

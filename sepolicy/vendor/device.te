@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: the internal UFS storage Android must never see or write (labels: file_contexts)
+type theseus_ufs_block_device, dev_type;
+
+# With SELinux enforcing: forbid every access.  Not enabled yet (permissive build): a neverallow
+# that conflicts with base-policy rules granting some domains all dev_type block devices would
+# break the build, as on the GT-I9100/GT-N7100.  The protections today: no UFS driver in the
+# kernel, no UFS node in its device tree, ueventd makes any such node 0600 root.
+# neverallow * theseus_ufs_block_device:blk_file { read write append ioctl open };

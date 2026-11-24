@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: the GPT of the microSD card for Android 17 on the Galaxy S7 edge (SM-G935F)
+#
+# Android finds every partition by its GPT name (/dev/block/by-name), never by number; the numbers
+# only record the order on the card.  Partitions 1 and 2 are the pmOS system (booted from RECOVERY
+# with the key combination) and are never moved: the Android partitions are added after them
+# (the backup GPT moves to the end of the card).
+#
+# #   name           size          content
+# 1   (pmOS)         487 MiB       FAT, pmOS /boot
+# 2   (pmOS)         790 MiB       ext4, pmOS root file system
+# 3   misc           1 MiB         zeros
+# 4   metadata       16 MiB        ext4 (written by sdcard-mac.sh android-write)
+# 5   super          4096 MiB      super image (raw): system, system_ext, product, vendor, odm (EROFS)
+# 6   userdata       rest of card  f2fs, formatted by Android on first boot (at least 8 GiB)
+#
+# No boot or vendor_boot partition on the card: Samsung's S-Boot loads the kernel and the ramdisks
+# from the phone's BOOT or RECOVERY partition (one v0 image made by the Theseus packer).
+# No dtbo and no vbmeta partition (AVB off).

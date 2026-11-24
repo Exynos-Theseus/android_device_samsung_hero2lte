@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Partitions on the boot device, the microSD card (/dev/block/by-name follows androidboot.boot_devices)
+/dev/block/by-name/super        u:object_r:super_block_device:s0
+/dev/block/by-name/metadata     u:object_r:metadata_block_device:s0
+/dev/block/by-name/userdata     u:object_r:userdata_block_device:s0
+/dev/block/by-name/misc         u:object_r:misc_block_device:s0
+/dev/block/zram0                u:object_r:swap_block_device:s0
+
+# The internal UFS storage (all four LUNs: the main LUN with BOOT, RECOVERY, EFS, PARAM, RADIO,
+# PERSISTENT, SYSTEM, USERDATA ...; BOOTLOADER; CM/ECT; CPEFS) is off limits.  The kernel has no
+# UFS driver and its device tree no UFS node, so nothing below should ever exist; if a later kernel
+# brings UFS up, its LUNs appear as SCSI disks and get this label (sepolicy/vendor/device.te).
+/dev/block/sd[a-z]+[0-9]*                               u:object_r:theseus_ufs_block_device:s0
+/dev/block/platform/soc@0/[0-9a-f]+\.ufs(/.*)?          u:object_r:theseus_ufs_block_device:s0
+/dev/sg[0-9]+                                           u:object_r:theseus_ufs_block_device:s0
+/dev/bsg(/.*)?                                          u:object_r:theseus_ufs_block_device:s0

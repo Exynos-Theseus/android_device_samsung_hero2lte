@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: internal UFS storage nodes are root-only.  The kernel has no UFS driver and its
+# device tree no UFS node, so none of these can exist (the microSD card is mmcblk0); this is the
+# second line of defence, in case a later kernel ever brings up UFS (its 4 LUNs would be SCSI disks).
+/dev/block/sd*                  0600   root       root
+/dev/sg*                        0600   root       root
+/dev/bsg/*                      0600   root       root

@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org> -->
+<!-- Exynos Theseus: Galaxy S7 edge device manifest (the HALs add their own VINTF fragments).
+     target-level 202604: the Android 17 FCM level, the one that lists the android17-6.18 kernel. -->
+<manifest version="8.0" type="device" target-level="202604">
+</manifest>
