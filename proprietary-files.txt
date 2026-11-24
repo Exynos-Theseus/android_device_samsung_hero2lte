@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: proprietary files for the Galaxy S7 edge (SM-G935F), from the user's own stock
+# firmware (G935FXXU8EVG9 was used).
+# <path in the extraction output>:<path under vendor/samsung/hero2lte/proprietary>
+#
+# Wi-Fi: BCM4359 C0 on PCIe (mainline brcmfmac).  brcmfmac asks for brcmfmac4359-pcie.* for chip
+# revisions 0-8 and brcmfmac4359c-pcie.* for 9 and up, and the NVRAM by the board's first DT
+# compatible; the same two files are installed under both names.  Module maker: Murata (the set
+# verified on the user's phone under pmOS: BCM4359/9, firmware 9.96.16).
+lib/firmware/brcm/brcmfmac4359-pcie.bin:vendor/firmware/brcm/brcmfmac4359-pcie.bin
+lib/firmware/brcm/brcmfmac4359c-pcie.bin:vendor/firmware/brcm/brcmfmac4359c-pcie.bin
+lib/firmware/brcm/brcmfmac4359-pcie.samsung,hero2lte.txt:vendor/firmware/brcm/brcmfmac4359-pcie.samsung,hero2lte.txt
+lib/firmware/brcm/brcmfmac4359c-pcie.samsung,hero2lte.txt:vendor/firmware/brcm/brcmfmac4359c-pcie.samsung,hero2lte.txt
+#
+# Bluetooth: BCM4359 C0 on UART (hci_uart + btbcm): btbcm tries BCM4359C0.<board>.hcd, then
+# BCM.<board>.hcd
+lib/firmware/brcm/BCM4359C0.samsung,hero2lte.hcd:vendor/firmware/brcm/BCM4359C0.samsung,hero2lte.hcd
+lib/firmware/brcm/BCM.samsung,hero2lte.hcd:vendor/firmware/brcm/BCM.samsung,hero2lte.hcd
