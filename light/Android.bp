@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+//
+// Exynos Theseus: SM-G935F lights HAL (touch key LEDs, RGB status LED, panel backlight if any)
+
+cc_binary {
+    name: "android.hardware.light-service.hero2lte",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["lights.cpp"],
+    shared_libs: [
+        "android.hardware.light-V2-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    init_rc: ["android.hardware.light-service.hero2lte.rc"],
+    vintf_fragments: ["android.hardware.light-service.hero2lte.xml"],
+}

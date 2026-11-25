@@ -25,3 +25,6 @@
 /dev/block/platform/soc@0/[0-9a-f]+\.ufs(/.*)?          u:object_r:theseus_ufs_block_device:s0
 /dev/sg[0-9]+                                           u:object_r:theseus_ufs_block_device:s0
 /dev/bsg(/.*)?                                          u:object_r:theseus_ufs_block_device:s0
+
+# Lights HAL (light/): touch key LEDs, RGB status LED
+/vendor/bin/hw/android\.hardware\.light-service\.hero2lte    u:object_r:hal_light_default_exec:s0

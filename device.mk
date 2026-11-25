@@ -179,3 +179,10 @@ PRODUCT_COPY_FILES += \
     device/samsung/hero2lte/rootdir/etc/wifi/wpa_supplicant.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant.conf
 PRODUCT_VENDOR_PROPERTIES += \
     wifi.interface=wlan0
+
+# ---------------------------------------------------------------- lights
+# Touch key LEDs and the MAX77854 RGB status LED (light/lights.cpp).  Without it the touch key LEDs
+# never turned on (the ABOV driver starts them off and Android did not know they exist).  Panel
+# backlight only once the S6E3HF4 driver registers a backlight device.
+PRODUCT_PACKAGES += \
+    android.hardware.light-service.hero2lte
