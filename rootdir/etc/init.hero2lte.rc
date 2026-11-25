@@ -40,10 +40,14 @@ on boot
 # GPU (Mali-T880, panfrost): only when the boot image was packed with THESEUS_GPU=1
 # (androidboot.theseus.gpu=1).  There is no power-domain driver for the G3D block, so this is
 # only safe when S-Boot left the domain on (checked read-only beforehand).
-# ro.boot.* triggers run before early-fs, long before surfaceflinger starts.  Without the flag
+# Loaded at early-boot, which always runs before boot (where class_start core starts
+# surfaceflinger); exec waits for modprobe, so panfrost is bound before surfaceflinger opens the
+# GPU.  A bare "on property:ro.boot.theseus.gpu=1" raced with class_start core: on a boot with
+# the big cores surfaceflinger started 0.25 s before panfrost registered, found no DRM render
+# device and aborted (an A53-only boot had won the same race by 0.13 s).  Without the flag
 # panfrost is not loaded and Mesa renders with softpipe (vendor.mesa.libgl.always.software=true
 # from device.mk).
-on property:ro.boot.theseus.gpu=1
+on early-boot && property:ro.boot.theseus.gpu=1
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules panfrost
     setprop vendor.mesa.libgl.always.software false
 
