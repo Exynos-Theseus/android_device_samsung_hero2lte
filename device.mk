@@ -115,19 +115,19 @@ PRODUCT_PACKAGES += \
 # ---------------------------------------------------------------- audio (placeholder)
 # AOSP example AIDL HAL (APEX) with a minimal policy, as on the GT-I9100: without a registered
 # IModule/default, system_server waits forever in StartAudioService (the HAL registers its
-# modules from the policy file even without a sound card).  No sound card driver is loaded yet
-# (CS47L91/MAX98506 is its own step), so playback just fails.
+# modules from the policy file even without a sound card).  The CS47L91/MAX98506 card is loaded
+# as a module; rootdir/bin/theseus-audio-defaults.sh sets its mixer routes.
 PRODUCT_PACKAGES += \
     com.android.hardware.audio
 $(call inherit-product, hardware/interfaces/audio/aidl/default/audio_effects.mk)
 $(call soong_config_set_bool,frameworks_av,use_aosp_r_submix_audio_policy_configuration,true)
 $(call soong_config_set_bool,frameworks_av,use_aosp_audio_policy_volumes,true)
-$(call soong_config_set_bool,frameworks_av,use_aosp_default_volume_tables,true)
 PRODUCT_PACKAGES += \
     aosp_r_submix_audio_policy_configuration.xml \
-    aosp_audio_policy_volumes.xml \
-    aosp_default_volume_tables.xml
+    aosp_audio_policy_volumes.xml
+# AOSP's default_volume_tables.xml with a flatter speaker curve (rootdir/etc/default_volume_tables.xml)
 PRODUCT_COPY_FILES += \
+    device/samsung/hero2lte/rootdir/etc/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     device/samsung/hero2lte/rootdir/etc/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml
 
