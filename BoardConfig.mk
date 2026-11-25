@@ -190,3 +190,8 @@ DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/vintf/manifest.xml
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
+
+# ---------------------------------------------------------------- security patch level
+# vendor is built from the same LineageOS tree as system, so it carries the same patch level.
+# Without this ro.vendor.build.security_patch is empty and Settings shows "Unknown".
+VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
