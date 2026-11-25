@@ -22,10 +22,20 @@ on late-fs
 
 on post-fs-data
     mkdir /data/vendor 0771 root root
+    # Wi-Fi: wpa_supplicant's runtime configuration and control sockets
+    # (android.hardware.wifi.supplicant-service.rc: -O/data/vendor/wifi/wpa/sockets)
+    mkdir /data/vendor/wifi 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
 
 on boot
     # zram (fstab: zramsize=25%)
     swapon_all /vendor/etc/fstab.hero2lte
+    # No system suspend yet (after the screen turned off the phone did not wake up).
+    # Suspend and resume of this kernel have never been tested on hero2lte; a kernel wakelock keeps
+    # Android's autosuspend from writing /sys/power/state.  The screen still turns off.  Remove
+    # this once suspend/resume is verified.
+    write /sys/power/wake_lock theseus-no-suspend
 
 # GPU (Mali-T880, panfrost): only when the boot image was packed with THESEUS_GPU=1
 # (androidboot.theseus.gpu=1).  There is no power-domain driver for the G3D block, so this is

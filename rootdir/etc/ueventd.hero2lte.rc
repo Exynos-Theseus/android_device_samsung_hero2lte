@@ -7,3 +7,6 @@
 /dev/block/sd*                  0600   root       root
 /dev/sg*                        0600   root       root
 /dev/bsg/*                      0600   root       root
+
+# Bluetooth HAL (android.hardware.bluetooth-service.default runs as bluetooth): rfkill unblock
+/dev/rfkill                    0660   root       bluetooth

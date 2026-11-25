@@ -9,7 +9,7 @@
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # ---------------------------------------------------------------- proprietary files (vendor/samsung/hero2lte)
-# Wi-Fi/Bluetooth firmware (BCM4359); not used yet (no Wi-Fi module is loaded)
+# Wi-Fi/Bluetooth firmware (BCM4359 C0, Murata): brcmfmac and btbcm load it from /vendor/firmware
 $(call inherit-product, vendor/samsung/hero2lte/hero2lte-vendor.mk)
 
 # ---------------------------------------------------------------- first-stage mount, init
@@ -158,3 +158,24 @@ PRODUCT_VENDOR_PROPERTIES += \
 # requirements are checked by the Theseus kernel recipe (reports/config-report.md of the
 # ANDROID=1 build), against the 6.12 lists because Android 17's 6.18 lists are empty.
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+# ---------------------------------------------------------------- Bluetooth (BCM4359 C0, hci_uart + btbcm)
+# The kernel brings up hci0 (hci_uart's BCM serdev driver loads BCM4359C0.samsung,hero2lte.hcd
+# from /vendor/firmware); the AOSP default HAL takes it over through an HCI user channel socket
+# (hardware/interfaces/bluetooth/aidl/default), as on the GT-I9100.
+PRODUCT_PACKAGES += \
+    android.hardware.bluetooth-service.default
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
+    frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
+
+# ---------------------------------------------------------------- Wi-Fi (BCM4359 C0, brcmfmac)
+# No vendor Wi-Fi HAL (BoardConfig.mk): wificond and wpa_supplicant over nl80211 on wlan0.
+# No Wi-Fi Direct feature declared (not tested on this chip with mainline brcmfmac).
+PRODUCT_PACKAGES += \
+    wpa_supplicant
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
+    device/samsung/hero2lte/rootdir/etc/wifi/wpa_supplicant.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant.conf
+PRODUCT_VENDOR_PROPERTIES += \
+    wifi.interface=wlan0

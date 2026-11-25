@@ -181,3 +181,12 @@ BOARD_MESA3D_MESON_ARGS := -Dmesa-clc=system -Dprecomp-compiler=system
 # ---------------------------------------------------------------- SELinux, VINTF
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/vintf/manifest.xml
+
+# ---------------------------------------------------------------- Wi-Fi (BCM4359 C0, brcmfmac over PCIe)
+# As on the GT-I9100: no vendor Wi-Fi HAL; the framework's HAL-less path uses wlan0 from
+# wifi.interface (packages/modules/Wifi WifiNative.handleIfaceCreationWhenVendorHalNotSupported).
+# wpa_supplicant over nl80211, no private driver library (brcmfmac has no Android driver commands),
+# so the build uses its stub.  The unified rc entry installs the AIDL supplicant service rc.
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+WPA_SUPPLICANT_VERSION := VER_0_8_X
+WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
