@@ -20,7 +20,12 @@ PRODUCT_COPY_FILES += \
     device/samsung/hero2lte/rootdir/etc/fstab.hero2lte:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.hero2lte \
     device/samsung/hero2lte/rootdir/etc/init.hero2lte.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.hero2lte.rc \
     device/samsung/hero2lte/rootdir/etc/init.hero2lte.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.hero2lte.usb.rc \
-    device/samsung/hero2lte/rootdir/etc/ueventd.hero2lte.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+    device/samsung/hero2lte/rootdir/etc/ueventd.hero2lte.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
+    device/samsung/hero2lte/rootdir/bin/theseus-audio-defaults.sh:$(TARGET_COPY_OUT_VENDOR)/bin/theseus-audio-defaults.sh
+
+# tinymix for the default mixer routes (rootdir/bin/theseus-audio-defaults.sh)
+PRODUCT_PACKAGES += \
+    tinymix.vendor
 
 # modprobe for the second-stage module list (init.hero2lte.rc)
 PRODUCT_PACKAGES += \

@@ -36,3 +36,16 @@ on boot
 on property:ro.boot.theseus.gpu=1
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules panfrost
     setprop vendor.mesa.libgl.always.software false
+
+# Default mixer routes of the CS47L91 card (speaker and main microphone), once at boot
+# (rootdir/bin/theseus-audio-defaults.sh).  Runs in the background: it waits up to 30 s for the card.
+service theseus-audio-defaults /vendor/bin/theseus-audio-defaults.sh
+    class core
+    user root
+    group root audio
+    oneshot
+    disabled
+    seclabel u:r:vendor_modprobe:s0
+
+on boot
+    start theseus-audio-defaults
