@@ -3,10 +3,10 @@
 #
 # Exynos Theseus: Samsung Galaxy S7 edge (SM-G935F, hero2lte), Exynos 8890, LineageOS 24.0 (Android 17)
 #
-# Android from the microSD card.  Only the four Cortex-A53 cores are used (the kernel's device
-# tree has no Mongoose cores), the internal UFS storage is never used (the kernel has no UFS
-# driver and its device tree no UFS node), SELinux is permissive, no AVB, no encryption, no
-# graphics stack yet.
+# Android from the microSD card.  Only the four Cortex-A53 cores are used (the
+# kernel's device tree has no Mongoose cores), the internal UFS storage is never used (the kernel
+# has no UFS driver and its device tree no UFS node), SELinux is permissive, no AVB, no encryption.
+# Graphics: Mesa panfrost + drm_hwcomposer + minigbm (graphics section).
 #
 # Boot: Samsung's S-Boot only loads Android boot images of header version 0 from BOOT or RECOVERY.
 # The build makes a standard boot image v4 + vendor_boot; the Theseus packer (outside the Android
@@ -81,14 +81,18 @@ BOARD_RAMDISK_USE_LZ4 := true
 #     (no UART); consoleblank=0 keeps it on
 #   - clk_ignore_unused pd_ignore_unused regulator_ignore_unused: as on every pmOS boot so far; the
 #     clock, power-domain and regulator trees are not complete enough to turn off what looks unused
-#   - cma=128M: room for display buffers once the display driver is loaded (as on pmOS)
+#   - cma=512M: every graphics buffer is a contiguous exynosdrm dumb buffer (minigbm's exynos
+#     backend; the DECON has no System MMU in our device tree) and one 1440x2560 RGBA buffer is 14.1 MiB:
+#     SurfaceFlinger's client target, the boot animation and each full-screen window take three
+#     of them.  pmOS used 128M with the fbdev console only.  The kernel places it below 4 GiB
+#     (DMA32), where the DECON's 32-bit address register reaches
 #   - boot_devices: the microSD controller (dw_mmc at 15740000 under soc@0), whose GPT partitions
 #     appear in /dev/block/by-name
 #   - panic=0 + androidboot.init_fatal_panic=true: a kernel panic or a fatal init error stays on the
 #     screen to be photographed instead of rebooting (the battery is not removable: hold
 #     Volume Down + Power for about 7 seconds to restart)
 BOARD_KERNEL_CMDLINE := console=tty0 loglevel=7 printk.devkmsg=on consoleblank=0
-BOARD_KERNEL_CMDLINE += clk_ignore_unused pd_ignore_unused regulator_ignore_unused cma=128M
+BOARD_KERNEL_CMDLINE += clk_ignore_unused pd_ignore_unused regulator_ignore_unused cma=512M
 BOARD_KERNEL_CMDLINE += panic=0 androidboot.init_fatal_panic=true
 BOARD_KERNEL_CMDLINE += androidboot.hardware=hero2lte
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/15740000.mmc
@@ -100,8 +104,10 @@ BOARD_KERNEL_CMDLINE += androidboot.serialno=THESEUS935F
 # looks in /lib/firmware and friends otherwise
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware
 
-# Modules: staged and dependency-closed with the kernel (uncompressed .ko files).  Both lists may
-# be empty: everything needed to boot is built in.
+# Modules: staged and dependency-closed by stage-kernel.sh (uncompressed .ko files).  The first stage
+# is empty (everything needed to boot is built in); the second stage has the display pipeline.
+# vendor-modules.list also holds modules that are installed but not in modules.load (panfrost:
+# loaded by init.hero2lte.rc only with androidboot.theseus.gpu=1).
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := \
     $(addprefix $(THESEUS_KERNEL_DIR)/modules/,$(strip $(shell cat $(THESEUS_KERNEL_DIR)/vendor-ramdisk-modules.list 2>/dev/null)))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(THESEUS_KERNEL_DIR)/vendor-ramdisk-modules.load 2>/dev/null))
@@ -151,6 +157,26 @@ TARGET_OTA_ASSERT_DEVICE := hero2lte,SM-G935F
 BOARD_AVB_ENABLE := false
 
 -include vendor/samsung/hero2lte/BoardConfigVendor.mk
+
+# ---------------------------------------------------------------- graphics: Mesa panfrost
+# Upstream Mesa (external/mesa, pinned in the Theseus local manifest) built by its own
+# android/Android.mk: meson with AOSP's clang, the path AOSP allowlists for Android.mk (as on the
+# GT-I9100; the build host needs meson >= 1.4 and mako).
+#   panfrost: the Mali-T880 (Midgard v5, GLES 3.1).  Since Mesa 25 its internal shaders are OpenCL C
+#             compiled at build time (src/panfrost/libpan), which needs mesa_clc, vtn_bindgen2 and
+#             panfrost_compile on the build machine.  Mesa's Android.mk builds without LLVM
+#             (-Dllvm=disabled), so they come from a native build of the same Mesa source
+#             (installed in /usr/local/bin, which Android.mk puts on meson's PATH) and are found
+#             with mesa-clc=system and precomp-compiler=system (see Mesa's Android build
+#             documentation).
+#   softpipe: CPU renderer: the default until the G3D check allows the GPU, the debug switch
+#             afterwards, and Mesa's fallback when panfrost fails to initialize, so always check
+#             the renderer string after boot
+# kmsro (exynos KMS + panfrost render node) is built along with panfrost.
+BOARD_MESA3D_USES_MESON_BUILD := true
+BOARD_MESA3D_GALLIUM_DRIVERS := panfrost softpipe
+BOARD_MESA3D_VULKAN_DRIVERS :=
+BOARD_MESA3D_MESON_ARGS := -Dmesa-clc=system -Dprecomp-compiler=system
 
 # ---------------------------------------------------------------- SELinux, VINTF
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor

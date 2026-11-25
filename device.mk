@@ -2,9 +2,9 @@
 # Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
 #
 # Exynos Theseus: Galaxy S7 edge (SM-G935F, hero2lte) device configuration (LineageOS 24.0).
-# Android from the microSD card, up to adb.  Modelled on device/samsung/i9100 and
-# device/samsung/t03g; every item here either is needed to reach adb or was needed on the GT-I9100
-# to get past a crash on the way there (noted at each item).
+# Android from the microSD card; the screen with Mesa panfrost (Mali-T880) and drm_hwcomposer on
+# the Theseus DECON/DSIM/S6E3HF4 kernel driver.  Modelled on device/samsung/i9100 and device/samsung/t03g; every item here
+# either is needed or was needed on the GT-I9100 to get past a crash on the way (noted at each item).
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
@@ -46,12 +46,53 @@ DONT_DEXPREOPT_PREBUILTS := false
 
 # ---------------------------------------------------------------- display
 # 1440x2560, 5.5 inch (about 534 dpi): xxxhdpi, as the stock ROM (ro.sf.lcd_density=640).
-# No graphics stack yet: surfaceflinger restarts (Mesa panfrost and the Theseus
-# DECON/DSIM/S6E3HF4 kernel driver come later).
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxxhdpi
 PRODUCT_VENDOR_PROPERTIES += \
     ro.sf.lcd_density=640
+
+# ---------------------------------------------------------------- graphics
+# The stack of the GT-I9100, with panfrost instead of lima:
+#   KMS:        exynosdrm (Exynos 8890 DECON + DSIM + S6E3HF4 panel), kernel modules loaded in the
+#               second stage (the module list staged with the kernel)
+#   GLES:       upstream Mesa (external/mesa, Theseus local manifest), gallium panfrost (Mali-T880,
+#               Midgard v5, GLES 3.1) + softpipe (CPU), built by Mesa's android/Android.mk
+#               (BoardConfig.mk)
+#   allocator:  minigbm with the exynos dumb backend (theseus android/patches/external/minigbm:
+#               dumb buffers on the exynosdrm card node, and the allocator drops DRM master so that
+#               drm_hwcomposer gets it; both from the GT-I9100, the DRM driver name is "exynos" here
+#               too).  panfrost imports the buffers through dma-buf.
+#   composer:   drm_hwcomposer on exynosdrm.  No vendor.hwc.drm.device: the card numbers depend on
+#               probe order, and drm_hwcomposer skips cards without display resources (panfrost).
+# GPU or CPU: vendor.mesa.libgl.always.software (Mesa's LIBGL_ALWAYS_SOFTWARE, src/util/os_misc.c)
+# is true here, so by default Mesa renders with softpipe and panfrost is not even loaded.  The boot
+# image packed with THESEUS_GPU=1 has androidboot.theseus.gpu=1 on the command line, and then
+# init.hero2lte.rc loads panfrost and sets the property to false.  Reason: our kernel has no
+# power-domain driver for the G3D block, so the GPU only works if S-Boot left the domain on; that
+# has to be checked read-only first (the G3D power status in the PMU).  The property can also be
+# changed at run time for a test (then stop; start).
+# ro.opengles.version 196609 = GLES 3.1 (panfrost on Midgard v5; what softpipe reports is not checked).
+PRODUCT_PACKAGES += \
+    libEGL_mesa \
+    libGLESv1_CM_mesa \
+    libGLESv2_mesa \
+    libgallium_dri \
+    android.hardware.graphics.allocator-service.minigbm \
+    mapper.minigbm \
+    com.android.hardware.graphics.composer.drm_hwcomposer
+
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.hardware.egl=mesa \
+    ro.opengles.version=196609 \
+    vendor.mesa.libgl.always.software=true
+
+# ---------------------------------------------------------------- health
+# BatteryService needs a health HAL (the GT-I9100 used the AOSP example until it got its own).
+# No power supply driver is loaded yet (MAX77854 comes later), so the example finds no battery.
+# BatteryService should not shut down a device without a battery (not checked against the
+# android-17.0.0_r1 source yet).
+PRODUCT_PACKAGES += \
+    android.hardware.health-service.example
 
 # ---------------------------------------------------------------- debug builds
 # adb root without the developer options toggle (rootdir/etc/init.theseus-debug.rc)
@@ -68,8 +109,9 @@ PRODUCT_PACKAGES += \
 
 # ---------------------------------------------------------------- audio (placeholder)
 # AOSP example AIDL HAL (APEX) with a minimal policy, as on the GT-I9100: without a registered
-# IModule/default, system_server waits forever in StartAudioService.  No sound card driver is
-# loaded yet, so playback just fails; the CS47L91/MAX98506 card comes later.
+# IModule/default, system_server waits forever in StartAudioService (the HAL registers its
+# modules from the policy file even without a sound card).  No sound card driver is loaded yet
+# (CS47L91/MAX98506 is its own step), so playback just fails.
 PRODUCT_PACKAGES += \
     com.android.hardware.audio
 $(call inherit-product, hardware/interfaces/audio/aidl/default/audio_effects.mk)

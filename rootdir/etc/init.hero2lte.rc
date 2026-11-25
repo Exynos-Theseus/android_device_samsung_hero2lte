@@ -6,8 +6,9 @@ import /vendor/etc/init/hw/init.hero2lte.usb.rc
 
 on early-init
     # Second-stage kernel modules (/vendor/lib/modules/modules.load, generated from
-    # BOARD_VENDOR_KERNEL_MODULES_LOAD).  May be empty; the line stays so that new modules only
-    # need the list.  Without the directory modprobe just fails (not fatal).
+    # BOARD_VENDOR_KERNEL_MODULES_LOAD): the display pipeline (DSIM, panel, exynosdrm).  exynosdrm
+    # takes the screen over from S-Boot's simple-framebuffer; kernel messages continue on its
+    # fbdev console.
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules --all=/vendor/lib/modules/modules.load
 
 on init
@@ -25,3 +26,13 @@ on post-fs-data
 on boot
     # zram (fstab: zramsize=25%)
     swapon_all /vendor/etc/fstab.hero2lte
+
+# GPU (Mali-T880, panfrost): only when the boot image was packed with THESEUS_GPU=1
+# (androidboot.theseus.gpu=1).  There is no power-domain driver for the G3D block, so this is
+# only safe when S-Boot left the domain on (checked read-only beforehand).
+# ro.boot.* triggers run before early-fs, long before surfaceflinger starts.  Without the flag
+# panfrost is not loaded and Mesa renders with softpipe (vendor.mesa.libgl.always.software=true
+# from device.mk).
+on property:ro.boot.theseus.gpu=1
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules panfrost
+    setprop vendor.mesa.libgl.always.software false
