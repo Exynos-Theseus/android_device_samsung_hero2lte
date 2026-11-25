@@ -28,3 +28,6 @@
 
 # Lights HAL (light/): touch key LEDs, RGB status LED
 /vendor/bin/hw/android\.hardware\.light-service\.hero2lte    u:object_r:hal_light_default_exec:s0
+
+# Vibrator HAL (vibrator/): MAX77854 haptic motor through the input force-feedback interface
+/vendor/bin/hw/android\.hardware\.vibrator-service\.hero2lte  u:object_r:hal_vibrator_default_exec:s0

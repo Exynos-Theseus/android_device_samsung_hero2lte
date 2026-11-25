@@ -186,3 +186,9 @@ PRODUCT_VENDOR_PROPERTIES += \
 # backlight only once the S6E3HF4 driver registers a backlight device.
 PRODUCT_PACKAGES += \
     android.hardware.light-service.hero2lte
+
+# ---------------------------------------------------------------- vibrator
+# MAX77854 haptic motor through the kernel's force-feedback input device (vibrator/), as on the
+# GT-I9100.  Without it nothing ever drove the motor.
+PRODUCT_PACKAGES += \
+    android.hardware.vibrator-service.hero2lte
