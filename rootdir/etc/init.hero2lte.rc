@@ -73,3 +73,16 @@ on boot
     chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
     chown system system /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
     chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
+
+# cpusets as on the stock ROM (init.samsungexynos8890.rc of G935FXXU8EVG9): the foreground app
+# gets all eight cores, other foreground work all but cpu3, background work the A53 cpu0-1 and
+# system background cpu0-2, so that background jobs stay off the Mongoose cores.  AOSP's init.rc
+# only copies the full set into every group and leaves the split to the device.  On an A53-only
+# boot (maxcpus=4) the writes that name cpu4-7 fail (not in the parent set) and those groups keep
+# cpu0-3.  No uclamp settings: mainline 6.18 has cpu.uclamp.min/max but the scheduler has no
+# per-core capacity yet (no capacity-dmips-mhz), and the boost is done by the power HAL.
+on boot
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuset/foreground/cpus 0-2,4-7
+    write /dev/cpuset/background/cpus 0-1
+    write /dev/cpuset/system-background/cpus 0-2
