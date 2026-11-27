@@ -108,9 +108,11 @@ endif
 
 # ---------------------------------------------------------------- power
 # Android 17's HintManagerService assumes a power HAL (GT-I9100: system_server crashed without
-# one); the AOSP example HAL is enough for now.
+# one).  Ours (power/) does what the AOSP example did not: a short minimum-frequency boost of both
+# clusters on every touch (Boost::INTERACTION) and during app starts (Mode::LAUNCH), within the
+# operating points and below the thermal limit; hint sessions are reported unsupported.
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.example
+    android.hardware.power-service.hero2lte
 
 # ---------------------------------------------------------------- audio (placeholder)
 # AOSP example AIDL HAL (APEX) with a minimal policy, as on the GT-I9100: without a registered

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# The two files the power HAL writes (hal_power_default.te).  Everything else under
+# /sys/devices/system/cpu keeps the base policy's sysfs_devices_system_cpu (readable by every
+# domain).  policy4 exists only when the Mongoose cores are up.
+genfscon sysfs /devices/system/cpu/cpufreq/policy0/scaling_min_freq    u:object_r:sysfs_theseus_cpufreq_min:s0
+genfscon sysfs /devices/system/cpu/cpufreq/policy4/scaling_min_freq    u:object_r:sysfs_theseus_cpufreq_min:s0

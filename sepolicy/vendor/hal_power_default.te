@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Exynos Theseus: the power HAL (power/, domain hal_power_default from the base policy).
+# It writes scaling_min_freq of the two cpufreq policies and nothing else; init makes the files
+# system-owned (init.hero2lte.rc).  Its own type keeps the write permission to these two files
+# instead of all of sysfs_devices_system_cpu.
+type sysfs_theseus_cpufreq_min, sysfs_type, fs_type;
+allow hal_power_default sysfs_theseus_cpufreq_min:file rw_file_perms;
+allow init sysfs_theseus_cpufreq_min:file setattr;
+
+# cpuinfo_*, scaling_max_freq, scaling_available_frequencies, scaling_cur_freq (for the dump)
+r_dir_file(hal_power_default, sysfs_devices_system_cpu)
+
+# vendor.theseus.power.* tuning (property_contexts), read on every hint.  Set by hand for tests
+# while SELinux is permissive; with enforcing only vendor domains could set it (vendor_internal).
+vendor_internal_prop(vendor_theseus_power_prop)
+get_prop(hal_power_default, vendor_theseus_power_prop)

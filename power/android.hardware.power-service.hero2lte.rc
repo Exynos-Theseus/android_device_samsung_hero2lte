@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+# Writes scaling_min_freq of both cpufreq policies (made writable for system in init.hero2lte.rc)
+service vendor.power-hero2lte /vendor/bin/hw/android.hardware.power-service.hero2lte
+    class hal
+    user system
+    group system

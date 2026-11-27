@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+//
+// Exynos Theseus: SM-G935F power HAL (touch and launch boost through scaling_min_freq)
+
+cc_binary {
+    name: "android.hardware.power-service.hero2lte",
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: [
+        "Booster.cpp",
+        "CpuPolicy.cpp",
+        "Power.cpp",
+    ],
+    shared_libs: [
+        // V7: IPower's imports (ChannelConfig's MQDescriptor) come from the two common libraries,
+        // as in hardware/interfaces/power/aidl/default
+        "android.hardware.power-V7-ndk",
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    init_rc: ["android.hardware.power-service.hero2lte.rc"],
+    vintf_fragments: ["android.hardware.power-service.hero2lte.xml"],
+}
+
+// The boost timing, the floor selection and the sysfs writes against fake policy directories
+// (test/boost_plan_test.cpp).  Not part of the product.  Without a tree: test/run-host-test.sh
+cc_test_host {
+    name: "power-hero2lte-host-test",
+    srcs: [
+        "Booster.cpp",
+        "CpuPolicy.cpp",
+        "test/boost_plan_test.cpp",
+    ],
+    shared_libs: ["libbase"],
+    gtest: false,  // plain main(), so that it also builds without a tree
+}

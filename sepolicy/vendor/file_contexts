@@ -31,3 +31,6 @@
 
 # Vibrator HAL (vibrator/): MAX77854 haptic motor through the input force-feedback interface
 /vendor/bin/hw/android\.hardware\.vibrator-service\.hero2lte  u:object_r:hal_vibrator_default_exec:s0
+
+# Power HAL (power/): touch and launch boosts through scaling_min_freq
+/vendor/bin/hw/android\.hardware\.power-service\.hero2lte    u:object_r:hal_power_default_exec:s0

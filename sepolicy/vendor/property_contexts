@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 Wilson Ying <wilson@exynos-theseus.org>
+#
+# Power HAL tuning (power/Power.cpp)
+vendor.theseus.power.    u:object_r:vendor_theseus_power_prop:s0
